@@ -1,13 +1,8 @@
 package core
 
-import (
-	"errors"
-	"uuid"
-)
+import "uuid"
 
 const SignupSessionTTL = 10 * 60
-
-var ErrInvalidSignupSessionID = errors.New("invalid signup session id")
 
 func ValidateSignupSessionID(sessionID string) bool {
 	parsed, err := uuid.Parse(sessionID)
@@ -17,6 +12,6 @@ func ValidateSignupSessionID(sessionID string) bool {
 		parsed[8]&0xc0 == 0x80
 }
 
-func GenerateSignupSessionID() (string, error) {
-	return uuid.NewV4().String(), nil
+func GenerateSignupSessionID() string {
+	return uuid.NewV4().String()
 }

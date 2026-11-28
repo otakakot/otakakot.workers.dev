@@ -39,7 +39,10 @@ paths:
       tags:
         - auth
       summary: Start signup
-      description: Register an email address and start email verification
+      description: |
+        Register an email address and start email verification.
+        New and already registered addresses follow the same flow and return the same 202 response.
+        Another verification code cannot be requested within 60 seconds.
       operationId: startSignup
       requestBody:
         required: true
@@ -77,7 +80,9 @@ paths:
       tags:
         - auth
       summary: Signup
-      description: Complete signup with a valid email verification code
+      description: |
+        Complete signup with a valid email verification code.
+        Returns 409 if the verified email address is already registered.
       operationId: signup
       requestBody:
         required: true

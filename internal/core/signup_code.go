@@ -27,12 +27,13 @@ func ValidateSignupCode(code string) bool {
 	return true
 }
 
-func GenerateSignupCode() (string, error) {
+func GenerateSignupCode() string {
 	n, err := rand.Int(rand.Reader, big.NewInt(1_000_000))
 	if err != nil {
-		return "", err
+		// Fail closed rather than returning an empty or predictable verification code.
+		panic(err)
 	}
-	return fmt.Sprintf("%06d", n.Int64()), nil
+	return fmt.Sprintf("%06d", n.Int64())
 }
 
 func VerifySignupCode(code, expectedCode string) bool {

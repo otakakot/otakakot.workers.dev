@@ -2,8 +2,6 @@ package handler
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"log/slog"
 	"net/http"
 
@@ -24,17 +22,6 @@ func (hdl *Handler) StartSignup(ctx context.Context, request api.StartSignupRequ
 	}
 
 	queries := database.New(hdl.db)
-	_, err := queries.FindUserByEmail(ctx, email)
-	if err == nil {
-		// Do not reveal whether an email is already registered.
-		return hdl.startSignupAcceptedResponse()
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return api.StartSignupdefaultJSONResponse{
-			Body:       api.ErrorResponse{Message: "failed to register email"},
-			StatusCode: http.StatusInternalServerError,
-		}, nil
-	}
 
 	recent, err := queries.CountRecentSignupSessions(ctx, email)
 	if err != nil {
@@ -54,20 +41,9 @@ func (hdl *Handler) StartSignup(ctx context.Context, request api.StartSignupRequ
 		}, nil
 	}
 
-	sessionID, err := core.GenerateSignupSessionID()
-	if err != nil {
-		return api.StartSignupdefaultJSONResponse{
-			Body:       api.ErrorResponse{Message: "failed to create signup session"},
-			StatusCode: http.StatusInternalServerError,
-		}, nil
-	}
-	code, err := core.GenerateSignupCode()
-	if err != nil {
-		return api.StartSignupdefaultJSONResponse{
-			Body:       api.ErrorResponse{Message: "failed to create signup code"},
-			StatusCode: http.StatusInternalServerError,
-		}, nil
-	}
+	sessionID := core.GenerateSignupSessionID()
+
+	code := core.GenerateSignupCode()
 
 	if err := queries.InsertSignupSession(ctx, database.InsertSignupSessionParams{
 		ID:    sessionID,
@@ -83,20 +59,6 @@ func (hdl *Handler) StartSignup(ctx context.Context, request api.StartSignupRequ
 	// TODO: Send this code by email.
 	slog.Info("signup code", "code", code)
 
-	return api.StartSignup202JSONResponse{
-		SessionId: sessionID,
-		ExpiresIn: core.SignupSessionTTL,
-	}, nil
-}
-
-func (hdl *Handler) startSignupAcceptedResponse() (api.StartSignupResponseObject, error) {
-	sessionID, err := core.GenerateSignupSessionID()
-	if err != nil {
-		return api.StartSignupdefaultJSONResponse{
-			Body:       api.ErrorResponse{Message: "failed to create signup session"},
-			StatusCode: http.StatusInternalServerError,
-		}, nil
-	}
 	return api.StartSignup202JSONResponse{
 		SessionId: sessionID,
 		ExpiresIn: core.SignupSessionTTL,

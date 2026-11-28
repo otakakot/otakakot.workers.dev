@@ -1,0 +1,14 @@
+version: "2"
+
+sql:
+  - engine: "sqlite"
+    schema: "migrations"
+    queries: "internal/database"
+    gen:
+      go:
+        package: "database"
+        out: "internal/database"
+        sql_package: "database/sql"
+        emit_interface: true
+        emit_sql_as_comment: true
+        omit_unused_structs: true

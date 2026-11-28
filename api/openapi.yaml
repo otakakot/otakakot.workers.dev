@@ -34,6 +34,94 @@ paths:
                 type: string
         default:
           description: Internal Server Error
+  /email:
+    post:
+      tags:
+        - auth
+      summary: Start signup
+      description: Register an email address and start email verification
+      operationId: startSignup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSignupRequest"
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartSignupResponse"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /signup:
+    post:
+      tags:
+        - auth
+      summary: Signup
+      description: Complete signup with a valid email verification code
+      operationId: signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignupResponse"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /signin:
     post:
       tags:
@@ -146,11 +234,73 @@ components:
       properties:
         email:
           type: string
+          format: email
+          maxLength: 254
           example: user@example.com
         password:
           type: string
+          description: Password must be between 8 and 72 bytes
           minLength: 8
+          maxLength: 72
           example: password123
+    StartSignupRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: user@example.com
+    StartSignupResponse:
+      type: object
+      required:
+        - session_id
+        - expires_in
+      properties:
+        session_id:
+          type: string
+          minLength: 36
+          maxLength: 36
+          description: UUID v4 signup session ID. This is not a login session.
+        expires_in:
+          type: integer
+          minimum: 1
+          example: 600
+    SignupRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - session_id
+        - code
+        - password
+      properties:
+        session_id:
+          type: string
+          minLength: 36
+          maxLength: 36
+          description: UUID v4 token returned by POST /email.
+        code:
+          type: string
+          pattern: "^[0-9]{6}$"
+          description: Six-digit verification code. Keep leading zeroes.
+          example: "012345"
+        password:
+          type: string
+          description: Password must be between 8 and 72 bytes
+          minLength: 8
+          maxLength: 72
+          example: password123
+    SignupResponse:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: string
+          example: 018f1234-5678-7abc-8def-0123456789ab
     SigninResponse:
       type: object
       required:

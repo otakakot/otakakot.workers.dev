@@ -1,9 +1,21 @@
 package handler
 
-const sessionKVBinding = "KV"
+import (
+	"database/sql"
 
-type Handler struct{}
+	"github.com/syumai/workers-go/cloudflare/kv"
+)
 
-func NewHandler() *Handler {
-	return &Handler{}
+const sessionTTL = 86400
+
+type Handler struct {
+	db *sql.DB
+	ns *kv.Namespace
+}
+
+func NewHandler(db *sql.DB, ns *kv.Namespace) *Handler {
+	return &Handler{
+		db: db,
+		ns: ns,
+	}
 }

@@ -3,8 +3,6 @@ package handler
 import (
 	"context"
 
-	"github.com/syumai/workers-go/cloudflare/kv"
-
 	"github.com/otakakot/otakakot.workers.dev/internal/api"
 )
 
@@ -14,12 +12,7 @@ func (hdl *Handler) Me(ctx context.Context, request api.MeRequestObject) (api.Me
 		return api.Me401JSONResponse{Message: "unauthorized"}, nil
 	}
 
-	ns, err := kv.NewNamespace(sessionKVBinding)
-	if err != nil {
-		return api.Me401JSONResponse{Message: "unauthorized"}, nil
-	}
-
-	userID, err := ns.GetString("session:"+*request.Params.Session, nil)
+	userID, err := hdl.ns.GetString("session:"+*request.Params.Session, nil)
 	if err != nil || userID == "" || userID == "<null>" {
 		return api.Me401JSONResponse{Message: "unauthorized"}, nil
 	}

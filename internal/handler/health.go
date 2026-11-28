@@ -2,30 +2,24 @@ package handler
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 
 	"github.com/syumai/workers-go/cloudflare/kv"
 
 	"github.com/otakakot/otakakot.workers.dev/internal/api"
+	"github.com/otakakot/otakakot.workers.dev/internal/database"
 )
 
 // GET /
 func (hdl *Handler) Health(ctx context.Context, request api.HealthRequestObject) (api.HealthResponseObject, error) {
-	db, err := sql.Open("d1", "DB")
-	if err != nil {
-		return api.Health503TextResponse(err.Error()), nil
-	}
-	defer db.Close()
-
-	if _, err := db.ExecContext(ctx, "SELECT 1"); err != nil {
+	if err := database.New(hdl.db).Ping(ctx); err != nil {
 		return api.Health503TextResponse(err.Error()), nil
 	}
 
-	ns, err := kv.NewNamespace(sessionKVBinding)
-	if err != nil {
-		return api.Health503TextResponse(err.Error()), nil
+	if hdl.ns == nil {
+		return api.Health503TextResponse("KV is not configured"), nil
 	}
+	ns := hdl.ns
 
 	const (
 		key   = "health"

@@ -9,4 +9,6 @@ set +a
 
 node scripts/generate-wrangler.mjs
 
+wrangler d1 migrations apply DB --local
+
 wrangler dev

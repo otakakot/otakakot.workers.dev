@@ -9,6 +9,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -16,12 +17,15 @@ const (
 	passwordSaltBytes      = 16
 	passwordHashBytes      = 32
 	maxPasswordIterations  = 2000000
+	minPasswordLength      = 8
+	maxPasswordLength      = 72
 )
 
-var ErrInvalidPassword = errors.New("password must be between 8 and 72 bytes")
+var ErrInvalidPassword = errors.New("password must be between 8 and 72 characters")
 
 func ValidatePassword(password string) error {
-	if len(password) < 8 || len(password) > 72 {
+	length := utf8.RuneCountInString(password)
+	if length < minPasswordLength || length > maxPasswordLength {
 		return ErrInvalidPassword
 	}
 	return nil

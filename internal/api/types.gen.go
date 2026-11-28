@@ -24,7 +24,7 @@ type SigninRequest struct {
 	// Email Example: user@example.com
 	Email openapi_types.Email `json:"email"`
 
-	// Password Password must be between 8 and 72 bytes
+	// Password Password must be between 8 and 72 characters
 	//
 	// Example: password123
 	Password string `json:"password"`
@@ -43,7 +43,7 @@ type SignupRequest struct {
 	// Example: 012345
 	Code string `json:"code"`
 
-	// Password Password must be between 8 and 72 bytes
+	// Password Password must be between 8 and 72 characters
 	//
 	// Example: password123
 	Password string `json:"password"`

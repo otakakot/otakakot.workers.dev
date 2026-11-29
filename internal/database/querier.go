@@ -36,12 +36,37 @@ type Querier interface {
 	//  	AND consumed_at IS NULL
 	//  	AND expires_at > datetime('now')
 	FindActiveSignupSession(ctx context.Context, id string) (FindActiveSignupSessionRow, error)
+	//FindPasskeyByCredentialID
+	//
+	//  SELECT
+	//  	id,
+	//  	user_id,
+	//  	credential
+	//  FROM passkeys
+	//  WHERE credential_id = ?1
+	FindPasskeyByCredentialID(ctx context.Context, credentialID string) (FindPasskeyByCredentialIDRow, error)
+	//FindPasskeyByID
+	//
+	//  SELECT
+	//  	id,
+	//  	name,
+	//  	created_at,
+	//  	CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
+	//  FROM passkeys
+	//  WHERE id = ?1
+	FindPasskeyByID(ctx context.Context, id string) (FindPasskeyByIDRow, error)
 	//FindUserByEmail
 	//
 	//  SELECT id, CAST(COALESCE(hashed_password, '') AS TEXT) AS hashed_password
 	//  FROM users
 	//  WHERE email = ?1 COLLATE NOCASE
 	FindUserByEmail(ctx context.Context, email string) (FindUserByEmailRow, error)
+	//FindUserByID
+	//
+	//  SELECT id, email
+	//  FROM users
+	//  WHERE id = ?1
+	FindUserByID(ctx context.Context, id string) (FindUserByIDRow, error)
 	//IncrementSignupSessionAttempt
 	//
 	//  UPDATE signup_sessions
@@ -51,6 +76,18 @@ type Querier interface {
 	//  	AND expires_at > datetime('now')
 	//  	AND attempts < 5
 	IncrementSignupSessionAttempt(ctx context.Context, id string) (sql.Result, error)
+	//InsertPasskey
+	//
+	//  INSERT INTO passkeys (id, user_id, credential_id, credential, name)
+	//  VALUES (
+	//  	?1,
+	//  	?2,
+	//  	?3,
+	//  	?4,
+	//  	?5
+	//  )
+	//  ON CONFLICT(credential_id) DO NOTHING
+	InsertPasskey(ctx context.Context, arg InsertPasskeyParams) (sql.Result, error)
 	//InsertSignupSession
 	//
 	//  INSERT INTO signup_sessions (id, email, code, expires_at)
@@ -68,10 +105,25 @@ type Querier interface {
 	//  WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = ?2 COLLATE NOCASE)
 	//  ON CONFLICT(email) DO NOTHING
 	InsertUser(ctx context.Context, arg InsertUserParams) (sql.Result, error)
+	//ListPasskeyCredentialsByUserID
+	//
+	//  SELECT credential
+	//  FROM passkeys
+	//  WHERE user_id = ?1
+	//  ORDER BY created_at DESC
+	ListPasskeyCredentialsByUserID(ctx context.Context, userID string) ([]string, error)
 	//Ping
 	//
 	//  SELECT 1
 	Ping(ctx context.Context) error
+	//UpdatePasskeyCredential
+	//
+	//  UPDATE passkeys
+	//  SET
+	//  	credential = ?1,
+	//  	last_used_at = datetime('now')
+	//  WHERE id = ?2
+	UpdatePasskeyCredential(ctx context.Context, arg UpdatePasskeyCredentialParams) error
 }
 
 var _ Querier = (*Queries)(nil)

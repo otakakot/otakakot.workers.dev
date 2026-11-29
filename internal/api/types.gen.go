@@ -7,16 +7,184 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// AuthenticatorAssertionResponse defines model for AuthenticatorAssertionResponse.
+type AuthenticatorAssertionResponse struct {
+	// AuthenticatorData Base64URL-encoded authenticatorData.
+	AuthenticatorData string `json:"authenticatorData"`
+
+	// ClientDataJSON Base64URL-encoded clientDataJSON.
+	ClientDataJSON string `json:"clientDataJSON"`
+
+	// Signature Base64URL-encoded assertion signature.
+	Signature string `json:"signature"`
+
+	// UserHandle Base64URL-encoded user handle.
+	UserHandle *string `json:"userHandle,omitempty"`
+}
+
+// AuthenticatorAttestationResponse defines model for AuthenticatorAttestationResponse.
+type AuthenticatorAttestationResponse struct {
+	// AttestationObject Base64URL-encoded attestationObject.
+	AttestationObject string `json:"attestationObject"`
+
+	// ClientDataJSON Base64URL-encoded clientDataJSON.
+	ClientDataJSON string    `json:"clientDataJSON"`
+	Transports     *[]string `json:"transports,omitempty"`
+}
+
+// AuthenticatorSelectionCriteria defines model for AuthenticatorSelectionCriteria.
+type AuthenticatorSelectionCriteria struct {
+	// AuthenticatorAttachment Example: platform
+	AuthenticatorAttachment *string `json:"authenticatorAttachment,omitempty"`
+
+	// RequireResidentKey Example: true
+	RequireResidentKey bool `json:"requireResidentKey"`
+
+	// ResidentKey Example: required
+	ResidentKey string `json:"residentKey"`
+
+	// UserVerification Example: required
+	UserVerification string `json:"userVerification"`
+}
+
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
 	// Message Example: invalid email or password
 	Message string `json:"message"`
 }
 
+// FinishPasskeyAssertionRequest defines model for FinishPasskeyAssertionRequest.
+type FinishPasskeyAssertionRequest struct {
+	// AuthenticatorAttachment Example: platform
+	AuthenticatorAttachment *string `json:"authenticatorAttachment,omitempty"`
+
+	// Id Base64URL-encoded credential ID.
+	Id string `json:"id"`
+
+	// RawId Base64URL-encoded raw credential ID.
+	RawId    *string                        `json:"rawId,omitempty"`
+	Response AuthenticatorAssertionResponse `json:"response"`
+
+	// Type Example: public-key
+	Type string `json:"type"`
+}
+
+// FinishPasskeyAttestationRequest defines model for FinishPasskeyAttestationRequest.
+type FinishPasskeyAttestationRequest struct {
+	// AuthenticatorAttachment Example: platform
+	AuthenticatorAttachment *string `json:"authenticatorAttachment,omitempty"`
+
+	// Id Base64URL-encoded credential ID.
+	Id string `json:"id"`
+
+	// Name Optional user-friendly name for the passkey.
+	//
+	// Example: MacBook Pro
+	Name *string `json:"name,omitempty"`
+
+	// RawId Base64URL-encoded raw credential ID.
+	RawId    *string                          `json:"rawId,omitempty"`
+	Response AuthenticatorAttestationResponse `json:"response"`
+
+	// Type Example: public-key
+	Type string `json:"type"`
+}
+
 // MeResponse defines model for MeResponse.
 type MeResponse struct {
 	// UserId Example: 018f1234-5678-7abc-8def-0123456789ab
 	UserId string `json:"user_id"`
+}
+
+// Passkey defines model for Passkey.
+type Passkey struct {
+	// CreatedAt Example: 2026-11-29 12:00:00
+	CreatedAt string `json:"created_at"`
+
+	// Id Example: 018f1234-5678-7abc-8def-0123456789ab
+	Id string `json:"id"`
+
+	// LastUsedAt Example: 2026-11-29 12:30:00
+	LastUsedAt *string `json:"last_used_at"`
+
+	// Name Example: MacBook Pro
+	Name string `json:"name"`
+}
+
+// PublicKeyCredentialCreationOptions defines model for PublicKeyCredentialCreationOptions.
+type PublicKeyCredentialCreationOptions struct {
+	// Attestation Example: none
+	Attestation            string                         `json:"attestation"`
+	AuthenticatorSelection AuthenticatorSelectionCriteria `json:"authenticatorSelection"`
+
+	// Challenge Base64URL-encoded challenge.
+	Challenge          string                          `json:"challenge"`
+	ExcludeCredentials []PublicKeyCredentialDescriptor `json:"excludeCredentials"`
+	PubKeyCredParams   []PublicKeyCredentialParameters `json:"pubKeyCredParams"`
+	Rp                 PublicKeyCredentialRpEntity     `json:"rp"`
+
+	// Timeout Example: 300000
+	Timeout int                           `json:"timeout"`
+	User    PublicKeyCredentialUserEntity `json:"user"`
+}
+
+// PublicKeyCredentialDescriptor defines model for PublicKeyCredentialDescriptor.
+type PublicKeyCredentialDescriptor struct {
+	// Id Base64URL-encoded credential ID.
+	Id         string    `json:"id"`
+	Transports *[]string `json:"transports,omitempty"`
+
+	// Type Example: public-key
+	Type string `json:"type"`
+}
+
+// PublicKeyCredentialParameters defines model for PublicKeyCredentialParameters.
+type PublicKeyCredentialParameters struct {
+	// Alg Example: -7
+	Alg int `json:"alg"`
+
+	// Type Example: public-key
+	Type string `json:"type"`
+}
+
+// PublicKeyCredentialRequestOptions defines model for PublicKeyCredentialRequestOptions.
+type PublicKeyCredentialRequestOptions struct {
+	AllowCredentials *[]PublicKeyCredentialDescriptor `json:"allowCredentials,omitempty"`
+
+	// Challenge Base64URL-encoded challenge.
+	Challenge string `json:"challenge"`
+
+	// RpId Example: localhost
+	RpId string `json:"rpId"`
+
+	// Timeout Example: 300000
+	Timeout int `json:"timeout"`
+
+	// UserVerification Example: required
+	UserVerification string `json:"userVerification"`
+}
+
+// PublicKeyCredentialRpEntity defines model for PublicKeyCredentialRpEntity.
+type PublicKeyCredentialRpEntity struct {
+	// Id Example: localhost
+	Id string `json:"id"`
+
+	// Name Example: otakakot.workers.dev
+	Name string `json:"name"`
+}
+
+// PublicKeyCredentialUserEntity defines model for PublicKeyCredentialUserEntity.
+type PublicKeyCredentialUserEntity struct {
+	// DisplayName Example: user@example.com
+	DisplayName string `json:"displayName"`
+
+	// Id Base64URL-encoded user handle.
+	//
+	// Example: MDE4ZjEyMzQtNTY3OC03YWJjLThkZWYtMDEyMzQ1Njc4OWFi
+	Id string `json:"id"`
+
+	// Name Example: user@example.com
+	Name string `json:"name"`
 }
 
 // SigninRequest defines model for SigninRequest.
@@ -78,6 +246,22 @@ type MeParams struct {
 	Session *string `form:"session,omitempty" json:"session,omitempty"`
 }
 
+// BeginPasskeyAssertionParams defines parameters for BeginPasskeyAssertion.
+type BeginPasskeyAssertionParams struct {
+	Origin *string `json:"Origin,omitempty"`
+}
+
+// BeginPasskeyAttestationParams defines parameters for BeginPasskeyAttestation.
+type BeginPasskeyAttestationParams struct {
+	Origin  *string `json:"Origin,omitempty"`
+	Session *string `form:"session,omitempty" json:"session,omitempty"`
+}
+
+// FinishPasskeyAttestationParams defines parameters for FinishPasskeyAttestation.
+type FinishPasskeyAttestationParams struct {
+	Session *string `form:"session,omitempty" json:"session,omitempty"`
+}
+
 // SignoutParams defines parameters for Signout.
 type SignoutParams struct {
 	Session *string `form:"session,omitempty" json:"session,omitempty"`
@@ -85,6 +269,12 @@ type SignoutParams struct {
 
 // StartSignupJSONRequestBody defines body for StartSignup for application/json ContentType.
 type StartSignupJSONRequestBody = StartSignupRequest
+
+// FinishPasskeyAssertionJSONRequestBody defines body for FinishPasskeyAssertion for application/json ContentType.
+type FinishPasskeyAssertionJSONRequestBody = FinishPasskeyAssertionRequest
+
+// FinishPasskeyAttestationJSONRequestBody defines body for FinishPasskeyAttestation for application/json ContentType.
+type FinishPasskeyAttestationJSONRequestBody = FinishPasskeyAttestationRequest
 
 // SigninJSONRequestBody defines body for Signin for application/json ContentType.
 type SigninJSONRequestBody = SigninRequest

@@ -229,6 +229,172 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /passkeys/attestation:
+    get:
+      tags:
+        - auth
+      summary: Begin passkey attestation
+      description: Generate WebAuthn PublicKeyCredentialCreationOptions for the authenticated user.
+      operationId: beginPasskeyAttestation
+      parameters:
+        - name: session
+          in: cookie
+          required: false
+          schema:
+            type: string
+        - name: Origin
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicKeyCredentialCreationOptions"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      tags:
+        - auth
+      summary: Finish passkey attestation
+      description: Verify a WebAuthn attestation response and register a new passkey for the authenticated user.
+      operationId: finishPasskeyAttestation
+      parameters:
+        - name: session
+          in: cookie
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinishPasskeyAttestationRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Passkey"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /passkeys/assertion:
+    get:
+      tags:
+        - auth
+      summary: Begin passkey assertion
+      description: Generate WebAuthn PublicKeyCredentialRequestOptions for discoverable passkey authentication.
+      operationId: beginPasskeyAssertion
+      parameters:
+        - name: Origin
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicKeyCredentialRequestOptions"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      tags:
+        - auth
+      summary: Finish passkey assertion
+      description: Verify a WebAuthn assertion response and issue a login session cookie.
+      operationId: finishPasskeyAssertion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinishPasskeyAssertionRequest"
+      responses:
+        "200":
+          description: OK
+          headers:
+            Set-Cookie:
+              description: Session cookie
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SigninResponse"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     SigninRequest:
@@ -322,6 +488,243 @@ components:
         user_id:
           type: string
           example: 018f1234-5678-7abc-8def-0123456789ab
+    PublicKeyCredentialRpEntity:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          example: localhost
+        name:
+          type: string
+          example: otakakot.workers.dev
+    PublicKeyCredentialUserEntity:
+      type: object
+      required:
+        - id
+        - name
+        - displayName
+      properties:
+        id:
+          type: string
+          description: Base64URL-encoded user handle.
+          example: MDE4ZjEyMzQtNTY3OC03YWJjLThkZWYtMDEyMzQ1Njc4OWFi
+        name:
+          type: string
+          example: user@example.com
+        displayName:
+          type: string
+          example: user@example.com
+    PublicKeyCredentialParameters:
+      type: object
+      required:
+        - type
+        - alg
+      properties:
+        type:
+          type: string
+          example: public-key
+        alg:
+          type: integer
+          example: -7
+    PublicKeyCredentialDescriptor:
+      type: object
+      required:
+        - id
+        - type
+      properties:
+        id:
+          type: string
+          description: Base64URL-encoded credential ID.
+        type:
+          type: string
+          example: public-key
+        transports:
+          type: array
+          items:
+            type: string
+    AuthenticatorSelectionCriteria:
+      type: object
+      required:
+        - residentKey
+        - requireResidentKey
+        - userVerification
+      properties:
+        authenticatorAttachment:
+          type: string
+          example: platform
+        residentKey:
+          type: string
+          example: required
+        requireResidentKey:
+          type: boolean
+          example: true
+        userVerification:
+          type: string
+          example: required
+    PublicKeyCredentialCreationOptions:
+      type: object
+      required:
+        - rp
+        - user
+        - challenge
+        - pubKeyCredParams
+        - timeout
+        - excludeCredentials
+        - authenticatorSelection
+        - attestation
+      properties:
+        rp:
+          $ref: "#/components/schemas/PublicKeyCredentialRpEntity"
+        user:
+          $ref: "#/components/schemas/PublicKeyCredentialUserEntity"
+        challenge:
+          type: string
+          description: Base64URL-encoded challenge.
+        pubKeyCredParams:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicKeyCredentialParameters"
+        timeout:
+          type: integer
+          example: 300000
+        excludeCredentials:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicKeyCredentialDescriptor"
+        authenticatorSelection:
+          $ref: "#/components/schemas/AuthenticatorSelectionCriteria"
+        attestation:
+          type: string
+          example: none
+    AuthenticatorAttestationResponse:
+      type: object
+      required:
+        - clientDataJSON
+        - attestationObject
+      properties:
+        clientDataJSON:
+          type: string
+          description: Base64URL-encoded clientDataJSON.
+        attestationObject:
+          type: string
+          description: Base64URL-encoded attestationObject.
+        transports:
+          type: array
+          items:
+            type: string
+    FinishPasskeyAttestationRequest:
+      type: object
+      required:
+        - id
+        - type
+        - response
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Optional user-friendly name for the passkey.
+          example: MacBook Pro
+        id:
+          type: string
+          description: Base64URL-encoded credential ID.
+        rawId:
+          type: string
+          description: Base64URL-encoded raw credential ID.
+        type:
+          type: string
+          example: public-key
+        authenticatorAttachment:
+          type: string
+          example: platform
+        response:
+          $ref: "#/components/schemas/AuthenticatorAttestationResponse"
+    Passkey:
+      type: object
+      required:
+        - id
+        - name
+        - created_at
+      properties:
+        id:
+          type: string
+          example: 018f1234-5678-7abc-8def-0123456789ab
+        name:
+          type: string
+          example: MacBook Pro
+        created_at:
+          type: string
+          example: "2026-11-29 12:00:00"
+        last_used_at:
+          type: string
+          nullable: true
+          example: "2026-11-29 12:30:00"
+    PublicKeyCredentialRequestOptions:
+      type: object
+      required:
+        - challenge
+        - rpId
+        - timeout
+        - userVerification
+      properties:
+        challenge:
+          type: string
+          description: Base64URL-encoded challenge.
+        rpId:
+          type: string
+          example: localhost
+        timeout:
+          type: integer
+          example: 300000
+        userVerification:
+          type: string
+          example: required
+        allowCredentials:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicKeyCredentialDescriptor"
+    AuthenticatorAssertionResponse:
+      type: object
+      required:
+        - clientDataJSON
+        - authenticatorData
+        - signature
+      properties:
+        clientDataJSON:
+          type: string
+          description: Base64URL-encoded clientDataJSON.
+        authenticatorData:
+          type: string
+          description: Base64URL-encoded authenticatorData.
+        signature:
+          type: string
+          description: Base64URL-encoded assertion signature.
+        userHandle:
+          type: string
+          description: Base64URL-encoded user handle.
+    FinishPasskeyAssertionRequest:
+      type: object
+      required:
+        - id
+        - type
+        - response
+      properties:
+        id:
+          type: string
+          description: Base64URL-encoded credential ID.
+        rawId:
+          type: string
+          description: Base64URL-encoded raw credential ID.
+        type:
+          type: string
+          example: public-key
+        authenticatorAttachment:
+          type: string
+          example: platform
+        response:
+          $ref: "#/components/schemas/AuthenticatorAssertionResponse"
     ErrorResponse:
       type: object
       required:

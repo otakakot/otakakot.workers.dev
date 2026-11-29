@@ -33,6 +33,29 @@ func (q *Queries) FindUserByEmail(ctx context.Context, email string) (FindUserBy
 	return i, err
 }
 
+const findUserByID = `-- name: FindUserByID :one
+SELECT id, email
+FROM users
+WHERE id = ?1
+`
+
+type FindUserByIDRow struct {
+	ID    string
+	Email string
+}
+
+// FindUserByID
+//
+//	SELECT id, email
+//	FROM users
+//	WHERE id = ?1
+func (q *Queries) FindUserByID(ctx context.Context, id string) (FindUserByIDRow, error) {
+	row := q.db.QueryRowContext(ctx, findUserByID, id)
+	var i FindUserByIDRow
+	err := row.Scan(&i.ID, &i.Email)
+	return i, err
+}
+
 const insertUser = `-- name: InsertUser :execresult
 INSERT INTO users (id, email, hashed_password)
 SELECT ?1, ?2, CAST(?3 AS TEXT)

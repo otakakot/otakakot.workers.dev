@@ -25,6 +25,18 @@ type ServerInterface interface {
 	// Me Me
 	// (GET /me)
 	Me(w http.ResponseWriter, r *http.Request, params MeParams)
+	// BeginPasskeyAssertion Begin passkey assertion
+	// (GET /passkeys/assertion)
+	BeginPasskeyAssertion(w http.ResponseWriter, r *http.Request, params BeginPasskeyAssertionParams)
+	// FinishPasskeyAssertion Finish passkey assertion
+	// (POST /passkeys/assertion)
+	FinishPasskeyAssertion(w http.ResponseWriter, r *http.Request)
+	// BeginPasskeyAttestation Begin passkey attestation
+	// (GET /passkeys/attestation)
+	BeginPasskeyAttestation(w http.ResponseWriter, r *http.Request, params BeginPasskeyAttestationParams)
+	// FinishPasskeyAttestation Finish passkey attestation
+	// (POST /passkeys/attestation)
+	FinishPasskeyAttestation(w http.ResponseWriter, r *http.Request, params FinishPasskeyAttestationParams)
 	// Signin Signin
 	// (POST /signin)
 	Signin(w http.ResponseWriter, r *http.Request)
@@ -99,6 +111,152 @@ func (siw *ServerInterfaceWrapper) Me(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.Me(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BeginPasskeyAssertion operation middleware
+func (siw *ServerInterfaceWrapper) BeginPasskeyAssertion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BeginPasskeyAssertionParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Origin", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Origin", Err: err})
+			return
+		}
+
+		params.Origin = &Origin
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BeginPasskeyAssertion(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FinishPasskeyAssertion operation middleware
+func (siw *ServerInterfaceWrapper) FinishPasskeyAssertion(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FinishPasskeyAssertion(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BeginPasskeyAttestation operation middleware
+func (siw *ServerInterfaceWrapper) BeginPasskeyAttestation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params BeginPasskeyAttestationParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Origin" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Origin")]; found {
+		var Origin string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Origin", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Origin", valueList[0], &Origin, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Origin", Err: err})
+			return
+		}
+
+		params.Origin = &Origin
+
+	}
+
+	{
+		var cookie *http.Cookie
+
+		if cookie, err = r.Cookie("session"); err == nil {
+			var value string
+			err = runtime.BindStyledParameterWithOptions("simple", "session", cookie.Value, &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationCookie, Explode: true, Required: false, Type: "string", Format: ""})
+			if err != nil {
+				siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "session", Err: err})
+				return
+			}
+			params.Session = &value
+
+		}
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BeginPasskeyAttestation(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FinishPasskeyAttestation operation middleware
+func (siw *ServerInterfaceWrapper) FinishPasskeyAttestation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params FinishPasskeyAttestationParams
+
+	{
+		var cookie *http.Cookie
+
+		if cookie, err = r.Cookie("session"); err == nil {
+			var value string
+			err = runtime.BindStyledParameterWithOptions("simple", "session", cookie.Value, &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationCookie, Explode: true, Required: false, Type: "string", Format: ""})
+			if err != nil {
+				siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "session", Err: err})
+				return
+			}
+			params.Session = &value
+
+		}
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FinishPasskeyAttestation(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -297,6 +455,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/signin", wrapper.Signin)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/signout", wrapper.Signout)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/me", wrapper.Me)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/passkeys/attestation", wrapper.BeginPasskeyAttestation)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/passkeys/attestation", wrapper.FinishPasskeyAttestation)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/passkeys/assertion", wrapper.BeginPasskeyAssertion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/passkeys/assertion", wrapper.FinishPasskeyAssertion)
 
 	return m
 }
@@ -445,6 +607,291 @@ type MedefaultJSONResponse struct {
 }
 
 func (response MedefaultJSONResponse) VisitMeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginPasskeyAssertionRequestObject struct {
+	Params BeginPasskeyAssertionParams
+}
+
+type BeginPasskeyAssertionResponseObject interface {
+	VisitBeginPasskeyAssertionResponse(w http.ResponseWriter) error
+}
+
+type BeginPasskeyAssertion200JSONResponse PublicKeyCredentialRequestOptions
+
+func (response BeginPasskeyAssertion200JSONResponse) VisitBeginPasskeyAssertionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginPasskeyAssertion400JSONResponse ErrorResponse
+
+func (response BeginPasskeyAssertion400JSONResponse) VisitBeginPasskeyAssertionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginPasskeyAssertiondefaultJSONResponse struct {
+	Body       ErrorResponse
+	StatusCode int
+}
+
+func (response BeginPasskeyAssertiondefaultJSONResponse) VisitBeginPasskeyAssertionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAssertionRequestObject struct {
+	Body *FinishPasskeyAssertionJSONRequestBody
+}
+
+type FinishPasskeyAssertionResponseObject interface {
+	VisitFinishPasskeyAssertionResponse(w http.ResponseWriter) error
+}
+
+type FinishPasskeyAssertion200ResponseHeaders struct {
+	SetCookie *string
+}
+
+type FinishPasskeyAssertion200JSONResponse struct {
+	Body    SigninResponse
+	Headers FinishPasskeyAssertion200ResponseHeaders
+}
+
+func (response FinishPasskeyAssertion200JSONResponse) VisitFinishPasskeyAssertionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.SetCookie != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "Set-Cookie", *response.Headers.SetCookie, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header Set-Cookie: %w", err)
+			}
+			w.Header().Set("Set-Cookie", v)
+		}
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAssertion400JSONResponse ErrorResponse
+
+func (response FinishPasskeyAssertion400JSONResponse) VisitFinishPasskeyAssertionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAssertion401JSONResponse ErrorResponse
+
+func (response FinishPasskeyAssertion401JSONResponse) VisitFinishPasskeyAssertionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAssertiondefaultJSONResponse struct {
+	Body       ErrorResponse
+	StatusCode int
+}
+
+func (response FinishPasskeyAssertiondefaultJSONResponse) VisitFinishPasskeyAssertionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginPasskeyAttestationRequestObject struct {
+	Params BeginPasskeyAttestationParams
+}
+
+type BeginPasskeyAttestationResponseObject interface {
+	VisitBeginPasskeyAttestationResponse(w http.ResponseWriter) error
+}
+
+type BeginPasskeyAttestation200JSONResponse PublicKeyCredentialCreationOptions
+
+func (response BeginPasskeyAttestation200JSONResponse) VisitBeginPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginPasskeyAttestation400JSONResponse ErrorResponse
+
+func (response BeginPasskeyAttestation400JSONResponse) VisitBeginPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginPasskeyAttestation401JSONResponse ErrorResponse
+
+func (response BeginPasskeyAttestation401JSONResponse) VisitBeginPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type BeginPasskeyAttestationdefaultJSONResponse struct {
+	Body       ErrorResponse
+	StatusCode int
+}
+
+func (response BeginPasskeyAttestationdefaultJSONResponse) VisitBeginPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAttestationRequestObject struct {
+	Params FinishPasskeyAttestationParams
+	Body   *FinishPasskeyAttestationJSONRequestBody
+}
+
+type FinishPasskeyAttestationResponseObject interface {
+	VisitFinishPasskeyAttestationResponse(w http.ResponseWriter) error
+}
+
+type FinishPasskeyAttestation201JSONResponse Passkey
+
+func (response FinishPasskeyAttestation201JSONResponse) VisitFinishPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAttestation400JSONResponse ErrorResponse
+
+func (response FinishPasskeyAttestation400JSONResponse) VisitFinishPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAttestation401JSONResponse ErrorResponse
+
+func (response FinishPasskeyAttestation401JSONResponse) VisitFinishPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAttestation409JSONResponse ErrorResponse
+
+func (response FinishPasskeyAttestation409JSONResponse) VisitFinishPasskeyAttestationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type FinishPasskeyAttestationdefaultJSONResponse struct {
+	Body       ErrorResponse
+	StatusCode int
+}
+
+func (response FinishPasskeyAttestationdefaultJSONResponse) VisitFinishPasskeyAttestationResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -692,6 +1139,18 @@ type StrictServerInterface interface {
 	// Me Me
 	// (GET /me)
 	Me(ctx context.Context, request MeRequestObject) (MeResponseObject, error)
+	// BeginPasskeyAssertion Begin passkey assertion
+	// (GET /passkeys/assertion)
+	BeginPasskeyAssertion(ctx context.Context, request BeginPasskeyAssertionRequestObject) (BeginPasskeyAssertionResponseObject, error)
+	// FinishPasskeyAssertion Finish passkey assertion
+	// (POST /passkeys/assertion)
+	FinishPasskeyAssertion(ctx context.Context, request FinishPasskeyAssertionRequestObject) (FinishPasskeyAssertionResponseObject, error)
+	// BeginPasskeyAttestation Begin passkey attestation
+	// (GET /passkeys/attestation)
+	BeginPasskeyAttestation(ctx context.Context, request BeginPasskeyAttestationRequestObject) (BeginPasskeyAttestationResponseObject, error)
+	// FinishPasskeyAttestation Finish passkey attestation
+	// (POST /passkeys/attestation)
+	FinishPasskeyAttestation(ctx context.Context, request FinishPasskeyAttestationRequestObject) (FinishPasskeyAttestationResponseObject, error)
 	// Signin Signin
 	// (POST /signin)
 	Signin(ctx context.Context, request SigninRequestObject) (SigninResponseObject, error)
@@ -819,6 +1278,122 @@ func (sh *strictHandler) Me(w http.ResponseWriter, r *http.Request, params MePar
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(MeResponseObject); ok {
 		if err := validResponse.VisitMeResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BeginPasskeyAssertion operation middleware
+func (sh *strictHandler) BeginPasskeyAssertion(w http.ResponseWriter, r *http.Request, params BeginPasskeyAssertionParams) {
+	var request BeginPasskeyAssertionRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BeginPasskeyAssertion(ctx, request.(BeginPasskeyAssertionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BeginPasskeyAssertion")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BeginPasskeyAssertionResponseObject); ok {
+		if err := validResponse.VisitBeginPasskeyAssertionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FinishPasskeyAssertion operation middleware
+func (sh *strictHandler) FinishPasskeyAssertion(w http.ResponseWriter, r *http.Request) {
+	var request FinishPasskeyAssertionRequestObject
+
+	var body FinishPasskeyAssertionJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FinishPasskeyAssertion(ctx, request.(FinishPasskeyAssertionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FinishPasskeyAssertion")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FinishPasskeyAssertionResponseObject); ok {
+		if err := validResponse.VisitFinishPasskeyAssertionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// BeginPasskeyAttestation operation middleware
+func (sh *strictHandler) BeginPasskeyAttestation(w http.ResponseWriter, r *http.Request, params BeginPasskeyAttestationParams) {
+	var request BeginPasskeyAttestationRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.BeginPasskeyAttestation(ctx, request.(BeginPasskeyAttestationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "BeginPasskeyAttestation")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(BeginPasskeyAttestationResponseObject); ok {
+		if err := validResponse.VisitBeginPasskeyAttestationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// FinishPasskeyAttestation operation middleware
+func (sh *strictHandler) FinishPasskeyAttestation(w http.ResponseWriter, r *http.Request, params FinishPasskeyAttestationParams) {
+	var request FinishPasskeyAttestationRequestObject
+
+	request.Params = params
+
+	var body FinishPasskeyAttestationJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.FinishPasskeyAttestation(ctx, request.(FinishPasskeyAttestationRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "FinishPasskeyAttestation")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(FinishPasskeyAttestationResponseObject); ok {
+		if err := validResponse.VisitFinishPasskeyAttestationResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

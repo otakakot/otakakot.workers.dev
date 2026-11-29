@@ -54,7 +54,7 @@ func NewWebAuthn(requestOrigin *string) (*webauthn.WebAuthn, error) {
 
 	origin := *requestOrigin
 	allowed := false
-	for _, p := range strings.Split(cloudflare.Getenv("CORS_ALLOW_ORIGINS"), ",") {
+	for p := range strings.SplitSeq(cloudflare.Getenv("CORS_ALLOW_ORIGINS"), ",") {
 		if strings.TrimSpace(p) == origin {
 			allowed = true
 			break

@@ -10,14 +10,14 @@ import (
 
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
+	"github.com/syumai/workers-go/cloudflare"
 )
 
 const (
-	PasskeyChallengeTTL   = 300 // 5 minutes in seconds
-	PasskeyTimeoutMS      = 300000
-	PasskeyRPName         = "otakakot.workers.dev"
-	MaxPasskeyNameLength  = 100
-	defaultFallbackOrigin = "http://localhost:4321"
+	PasskeyChallengeTTL  = 300 // 5 minutes in seconds
+	PasskeyTimeoutMS     = 300000
+	PasskeyRPName        = "otakakot.workers.dev"
+	MaxPasskeyNameLength = 100
 )
 
 var (
@@ -48,10 +48,22 @@ func (u *PasskeyUser) WebAuthnCredentials() []webauthn.Credential {
 }
 
 func NewWebAuthn(requestOrigin *string) (*webauthn.WebAuthn, error) {
-	origin := defaultFallbackOrigin
-	if requestOrigin != nil && *requestOrigin != "" {
-		origin = *requestOrigin
+	if requestOrigin == nil || *requestOrigin == "" {
+		return nil, ErrInvalidOrigin
 	}
+
+	origin := *requestOrigin
+	allowed := false
+	for _, p := range strings.Split(cloudflare.Getenv("CORS_ALLOW_ORIGINS"), ",") {
+		if strings.TrimSpace(p) == origin {
+			allowed = true
+			break
+		}
+	}
+	if !allowed {
+		return nil, ErrInvalidOrigin
+	}
+
 	u, err := url.Parse(origin)
 	if err != nil || u.Hostname() == "" {
 		return nil, ErrInvalidOrigin

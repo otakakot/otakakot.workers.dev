@@ -30,6 +30,8 @@ func main() {
 		RequestErrorHandlerFunc:  middleware.RequestErrorHandler,
 		ResponseErrorHandlerFunc: middleware.ResponseErrorHandler,
 	})
-	http.Handle("/", middleware.MaxBodySize(1<<20)(middleware.CORS()(api.Handler(srv))))
+	http.Handle("/", middleware.MaxBodySize(1<<20)(middleware.CORS()(api.HandlerWithOptions(srv, api.StdHTTPServerOptions{
+		ErrorHandlerFunc: middleware.RequestErrorHandler,
+	}))))
 	workers.Serve(nil) // use http.DefaultServeMux
 }

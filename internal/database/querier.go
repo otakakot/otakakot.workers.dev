@@ -23,6 +23,12 @@ type Querier interface {
 	//  WHERE email = ?1
 	//  	AND created_at > datetime('now', '-60 seconds')
 	CountRecentSignupSessions(ctx context.Context, email string) (int64, error)
+	//DeletePasskeyByIDAndUserID
+	//
+	//  DELETE FROM passkeys
+	//  WHERE id = ?1
+	//  	AND user_id = ?2
+	DeletePasskeyByIDAndUserID(ctx context.Context, arg DeletePasskeyByIDAndUserIDParams) (sql.Result, error)
 	//DeleteSignupSessionsByEmail
 	//
 	//  DELETE FROM signup_sessions
@@ -49,6 +55,7 @@ type Querier interface {
 	//
 	//  SELECT
 	//  	id,
+	//  	credential_id,
 	//  	name,
 	//  	created_at,
 	//  	CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
@@ -112,6 +119,18 @@ type Querier interface {
 	//  WHERE user_id = ?1
 	//  ORDER BY created_at DESC
 	ListPasskeyCredentialsByUserID(ctx context.Context, userID string) ([]string, error)
+	//ListPasskeysByUserID
+	//
+	//  SELECT
+	//  	id,
+	//  	credential_id,
+	//  	name,
+	//  	created_at,
+	//  	CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
+	//  FROM passkeys
+	//  WHERE user_id = ?1
+	//  ORDER BY created_at DESC, id DESC
+	ListPasskeysByUserID(ctx context.Context, userID string) ([]ListPasskeysByUserIDRow, error)
 	//Ping
 	//
 	//  SELECT 1

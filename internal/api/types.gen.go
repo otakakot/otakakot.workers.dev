@@ -101,6 +101,11 @@ type Passkey struct {
 	// CreatedAt Example: 2026-11-29 12:00:00
 	CreatedAt string `json:"created_at"`
 
+	// CredentialId Base64URL-encoded WebAuthn credential ID.
+	//
+	// Example: vI0qOggiE3OT01ZRWBYz5l4MEgU0c7PmAA
+	CredentialId string `json:"credential_id"`
+
 	// Id Example: 018f1234-5678-7abc-8def-0123456789ab
 	Id string `json:"id"`
 
@@ -109,6 +114,11 @@ type Passkey struct {
 
 	// Name Example: MacBook Pro
 	Name string `json:"name"`
+}
+
+// PasskeysResponse defines model for PasskeysResponse.
+type PasskeysResponse struct {
+	Passkeys []Passkey `json:"passkeys"`
 }
 
 // PublicKeyCredentialCreationOptions defines model for PublicKeyCredentialCreationOptions.
@@ -246,6 +256,11 @@ type MeParams struct {
 	Session *string `form:"session,omitempty" json:"session,omitempty"`
 }
 
+// ListPasskeysParams defines parameters for ListPasskeys.
+type ListPasskeysParams struct {
+	Session *string `form:"session,omitempty" json:"session,omitempty"`
+}
+
 // BeginPasskeyAssertionParams defines parameters for BeginPasskeyAssertion.
 type BeginPasskeyAssertionParams struct {
 	Origin *string `json:"Origin,omitempty"`
@@ -259,6 +274,11 @@ type BeginPasskeyAttestationParams struct {
 
 // FinishPasskeyAttestationParams defines parameters for FinishPasskeyAttestation.
 type FinishPasskeyAttestationParams struct {
+	Session *string `form:"session,omitempty" json:"session,omitempty"`
+}
+
+// DeletePasskeyParams defines parameters for DeletePasskey.
+type DeletePasskeyParams struct {
 	Session *string `form:"session,omitempty" json:"session,omitempty"`
 }
 

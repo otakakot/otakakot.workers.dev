@@ -229,6 +229,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /passkeys:
+    get:
+      tags:
+        - auth
+      summary: List passkeys
+      description: List the passkeys registered by the authenticated user.
+      operationId: listPasskeys
+      parameters:
+        - name: session
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PasskeysResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /passkeys/{id}:
+    delete:
+      tags:
+        - auth
+      summary: Delete passkey
+      description: Delete a passkey registered by the authenticated user.
+      operationId: deletePasskey
+      parameters:
+        - name: session
+          in: cookie
+          required: false
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /passkeys/attestation:
     get:
       tags:
@@ -645,12 +723,17 @@ components:
       type: object
       required:
         - id
+        - credential_id
         - name
         - created_at
       properties:
         id:
           type: string
           example: 018f1234-5678-7abc-8def-0123456789ab
+        credential_id:
+          type: string
+          description: Base64URL-encoded WebAuthn credential ID.
+          example: vI0qOggiE3OT01ZRWBYz5l4MEgU0c7PmAA
         name:
           type: string
           example: MacBook Pro
@@ -661,6 +744,15 @@ components:
           type: string
           nullable: true
           example: "2026-11-29 12:30:00"
+    PasskeysResponse:
+      type: object
+      required:
+        - passkeys
+      properties:
+        passkeys:
+          type: array
+          items:
+            $ref: "#/components/schemas/Passkey"
     PublicKeyCredentialRequestOptions:
       type: object
       required:

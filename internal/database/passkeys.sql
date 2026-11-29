@@ -12,6 +12,7 @@ ON CONFLICT(credential_id) DO NOTHING;
 -- name: FindPasskeyByID :one
 SELECT
 	id,
+	credential_id,
 	name,
 	created_at,
 	CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
@@ -23,6 +24,22 @@ SELECT credential
 FROM passkeys
 WHERE user_id = sqlc.arg(user_id)
 ORDER BY created_at DESC;
+
+-- name: ListPasskeysByUserID :many
+SELECT
+	id,
+	credential_id,
+	name,
+	created_at,
+	CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
+FROM passkeys
+WHERE user_id = sqlc.arg(user_id)
+ORDER BY created_at DESC, id DESC;
+
+-- name: DeletePasskeyByIDAndUserID :execresult
+DELETE FROM passkeys
+WHERE id = sqlc.arg(id)
+	AND user_id = sqlc.arg(user_id);
 
 -- name: FindPasskeyByCredentialID :one
 SELECT

@@ -10,6 +10,26 @@ import (
 	"database/sql"
 )
 
+const deletePasskeyByIDAndUserID = `-- name: DeletePasskeyByIDAndUserID :execresult
+DELETE FROM passkeys
+WHERE id = ?1
+	AND user_id = ?2
+`
+
+type DeletePasskeyByIDAndUserIDParams struct {
+	ID     string
+	UserID string
+}
+
+// DeletePasskeyByIDAndUserID
+//
+//	DELETE FROM passkeys
+//	WHERE id = ?1
+//		AND user_id = ?2
+func (q *Queries) DeletePasskeyByIDAndUserID(ctx context.Context, arg DeletePasskeyByIDAndUserIDParams) (sql.Result, error) {
+	return q.db.ExecContext(ctx, deletePasskeyByIDAndUserID, arg.ID, arg.UserID)
+}
+
 const findPasskeyByCredentialID = `-- name: FindPasskeyByCredentialID :one
 SELECT
 	id,
@@ -43,6 +63,7 @@ func (q *Queries) FindPasskeyByCredentialID(ctx context.Context, credentialID st
 const findPasskeyByID = `-- name: FindPasskeyByID :one
 SELECT
 	id,
+	credential_id,
 	name,
 	created_at,
 	CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
@@ -51,16 +72,18 @@ WHERE id = ?1
 `
 
 type FindPasskeyByIDRow struct {
-	ID         string
-	Name       string
-	CreatedAt  string
-	LastUsedAt string
+	ID           string
+	CredentialID string
+	Name         string
+	CreatedAt    string
+	LastUsedAt   string
 }
 
 // FindPasskeyByID
 //
 //	SELECT
 //		id,
+//		credential_id,
 //		name,
 //		created_at,
 //		CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
@@ -71,6 +94,7 @@ func (q *Queries) FindPasskeyByID(ctx context.Context, id string) (FindPasskeyBy
 	var i FindPasskeyByIDRow
 	err := row.Scan(
 		&i.ID,
+		&i.CredentialID,
 		&i.Name,
 		&i.CreatedAt,
 		&i.LastUsedAt,
@@ -145,6 +169,66 @@ func (q *Queries) ListPasskeyCredentialsByUserID(ctx context.Context, userID str
 			return nil, err
 		}
 		items = append(items, credential)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPasskeysByUserID = `-- name: ListPasskeysByUserID :many
+SELECT
+	id,
+	credential_id,
+	name,
+	created_at,
+	CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
+FROM passkeys
+WHERE user_id = ?1
+ORDER BY created_at DESC, id DESC
+`
+
+type ListPasskeysByUserIDRow struct {
+	ID           string
+	CredentialID string
+	Name         string
+	CreatedAt    string
+	LastUsedAt   string
+}
+
+// ListPasskeysByUserID
+//
+//	SELECT
+//		id,
+//		credential_id,
+//		name,
+//		created_at,
+//		CAST(COALESCE(last_used_at, '') AS TEXT) AS last_used_at
+//	FROM passkeys
+//	WHERE user_id = ?1
+//	ORDER BY created_at DESC, id DESC
+func (q *Queries) ListPasskeysByUserID(ctx context.Context, userID string) ([]ListPasskeysByUserIDRow, error) {
+	rows, err := q.db.QueryContext(ctx, listPasskeysByUserID, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPasskeysByUserIDRow
+	for rows.Next() {
+		var i ListPasskeysByUserIDRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.CredentialID,
+			&i.Name,
+			&i.CreatedAt,
+			&i.LastUsedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

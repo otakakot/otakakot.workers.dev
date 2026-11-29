@@ -186,11 +186,12 @@ func (hdl *Handler) FinishPasskeyAttestation(
 	}
 
 	passkeyID := uuid.NewV4().String()
+	credentialID := base64.RawURLEncoding.EncodeToString(cred.ID)
 	queries := database.New(hdl.db)
 	result, err := queries.InsertPasskey(ctx, database.InsertPasskeyParams{
 		ID:           passkeyID,
 		UserID:       userID,
-		CredentialID: base64.RawURLEncoding.EncodeToString(cred.ID),
+		CredentialID: credentialID,
 		Credential:   string(credJSON),
 		Name:         name,
 	})
@@ -225,9 +226,10 @@ func (hdl *Handler) FinishPasskeyAttestation(
 	}
 
 	return api.FinishPasskeyAttestation201JSONResponse{
-		Id:         saved.ID,
-		Name:       saved.Name,
-		CreatedAt:  saved.CreatedAt,
-		LastUsedAt: lastUsedAt,
+		Id:           saved.ID,
+		CredentialId: credentialID,
+		Name:         saved.Name,
+		CreatedAt:    saved.CreatedAt,
+		LastUsedAt:   lastUsedAt,
 	}, nil
 }

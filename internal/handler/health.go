@@ -19,18 +19,17 @@ func (hdl *Handler) Health(ctx context.Context, request api.HealthRequestObject)
 	if hdl.ns == nil {
 		return api.Health503TextResponse("KV is not configured"), nil
 	}
-	ns := hdl.ns
 
 	const (
 		key   = "health"
 		value = "health"
 	)
 
-	if err := ns.PutString(key, value, &kv.PutOptions{ExpirationTTL: 60}); err != nil {
+	if err := hdl.ns.PutString(key, value, &kv.PutOptions{ExpirationTTL: 60}); err != nil {
 		return api.Health503TextResponse(err.Error()), nil
 	}
 
-	got, err := ns.GetString(key, nil)
+	got, err := hdl.ns.GetString(key, nil)
 	if err != nil {
 		return api.Health503TextResponse(err.Error()), nil
 	}
@@ -39,7 +38,7 @@ func (hdl *Handler) Health(ctx context.Context, request api.HealthRequestObject)
 		return api.Health503TextResponse(fmt.Sprintf("kv value mismatch: got %q, want %q", got, value)), nil
 	}
 
-	if err := ns.Delete(key); err != nil {
+	if err := hdl.ns.Delete(key); err != nil {
 		return api.Health503TextResponse(err.Error()), nil
 	}
 

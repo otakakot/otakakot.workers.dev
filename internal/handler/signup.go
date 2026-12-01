@@ -99,12 +99,6 @@ func (hdl *Handler) Signup(ctx context.Context, request api.SignupRequestObject)
 		if findErr == nil {
 			return api.Signup409JSONResponse{Message: "email already registered"}, nil
 		}
-		if !errors.Is(findErr, sql.ErrNoRows) {
-			return api.SignupdefaultJSONResponse{
-				Body:       api.ErrorResponse{Message: "failed to create user"},
-				StatusCode: http.StatusInternalServerError,
-			}, nil
-		}
 		return api.SignupdefaultJSONResponse{
 			Body:       api.ErrorResponse{Message: "failed to create user"},
 			StatusCode: http.StatusInternalServerError,

@@ -6,7 +6,7 @@ require (
 	github.com/go-webauthn/webauthn v0.18.2
 	github.com/oapi-codegen/runtime v1.9.1
 	github.com/syumai/workers-go v0.36.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.62.0
 )
 
 require (
@@ -20,5 +20,5 @@ require (
 	github.com/philhofer/fwd v1.2.0 // indirect
 	github.com/tinylib/msgp v1.6.4 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 )
